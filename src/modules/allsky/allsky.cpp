@@ -387,6 +387,13 @@ void Allsky::newBLOB(INDI::PropertyBlob pblob)
             im.setColorTable(rawImage.colorTable());
             QRect r;
             r.setRect(rawImage.width() / 2, 1, 1, rawImage.height());
+            // Frame size changed: restart the stack to avoid out of bounds access
+            if (!firstStack && imageStacked.size() != im.size())
+            {
+                logWarning("Frame size changed (%1x%2 -> %3x%4), restarting star trail stack",
+                           {imageStacked.width(), imageStacked.height(), im.width(), im.height()});
+                firstStack = true;
+            }
             if (firstStack)
             {
                 imageStacked = im;
